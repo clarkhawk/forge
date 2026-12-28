@@ -3,3 +3,9 @@ __pycache__/
 *.pyc
 db.sqlite3
 .env
+htmlcov/
+.coverage
+.mypy_cache/
+.ruff_cache/
+.pytest_cache/
+
