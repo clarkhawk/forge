@@ -12,38 +12,38 @@ Repo : https://github.com/clarkhawk/forge
 
 ```
 forge/
-├── backend/     Django (API REST) : manage.py, config/, apps
+├── backend/     Django (API REST) : manage.py, config/, apps, .venv/ (local, non versionné)
 ├── frontend/    Next.js (React, TypeScript, Tailwind)
-├── .venv/       environnement Python (local, non versionné)
+├── .pre-commit-config.yaml
 └── CONTRIBUTING.md
 ```
 
-## Cas A : sans accès en écriture au repo (fork)
+## Prérequis
 
-Forker le repo depuis https://github.com/clarkhawk/forge (bouton **Fork**), puis cloner VOTRE fork (remplacer `VOTRE_USER` par votre pseudo GitHub) :
+- Accès en écriture au repo (invitation de `clarkhawk` à accepter) et une [clé SSH ajoutée à GitHub](https://docs.github.com/en/authentication/connecting-to-github-with-ssh/adding-a-new-ssh-key-to-your-github-account)
+- Python 3 et `pip`
+- Node.js (version récente) et `npm`, voir les [prérequis Next.js](https://nextjs.org/docs/app/getting-started/installation)
+
+## Workflow Git
+
+Cloner le repo (une seule fois) :
 
 ```bash
-git clone git@github.com:VOTRE_USER/forge.git
+git clone git@github.com:clarkhawk/forge.git
 ```
 
 ```bash
 cd forge
 ```
 
-Ajouter le repo d'origine comme `upstream` :
-
-```bash
-git remote add upstream git@github.com:clarkhawk/forge.git
-```
-
-Se synchroniser avant chaque nouvelle branche :
+Avant chaque nouvelle tâche, se synchroniser avec `main` :
 
 ```bash
 git checkout main
 ```
 
 ```bash
-git pull upstream main
+git pull origin main
 ```
 
 Créer sa branche :
@@ -74,23 +74,15 @@ git add chemin/du/fichier.py
 git commit -m "feat(backend): ajout de la vue de liste des produits"
 ```
 
-Répéter ces deux commandes pour chaque fichier ou dossier modifié, puis pusher sur son fork :
+Répéter ces deux commandes pour chaque fichier ou dossier modifié, puis pusher la branche :
 
 ```bash
-git push origin feature/nom-de-la-feature
+git push -u origin feature/nom-de-la-feature
 ```
 
-Ouvrir ensuite une PR depuis votre fork vers `main` : https://github.com/clarkhawk/forge/pulls
+Ouvrir une PR vers `main` : https://github.com/clarkhawk/forge/pulls
 
-## Cas B : avec invitation (accès en écriture)
-
-```bash
-git clone git@github.com:clarkhawk/forge.git
-```
-
-```bash
-cd forge
-```
+Après le merge de la PR, nettoyer en local :
 
 ```bash
 git checkout main
@@ -101,35 +93,18 @@ git pull origin main
 ```
 
 ```bash
-git checkout -b feature/nom-de-la-feature
+git branch -d feature/nom-de-la-feature
 ```
-
-Après avoir travaillé, pour chaque fichier ou dossier modifié :
-
-```bash
-git add chemin/du/fichier.py
-```
-
-```bash
-git commit -m "fix(backend): correction de la contrainte unique sur Produit.sku"
-```
-
-Puis pusher la branche :
-
-```bash
-git push origin feature/nom-de-la-feature
-```
-
-Ouvrir une PR vers `main` : https://github.com/clarkhawk/forge/pulls
-
-## Prérequis
-
-- Python 3 et `pip`
-- Node.js (version récente) et `npm`, voir les [prérequis Next.js](https://nextjs.org/docs/app/getting-started/installation)
 
 ## Lancer le backend (Django)
 
-Depuis la racine du repo, créer et activer l'environnement virtuel :
+Depuis la racine du repo :
+
+```bash
+cd backend
+```
+
+Créer et activer l'environnement virtuel :
 
 ```bash
 python3 -m venv .venv
@@ -139,16 +114,16 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-Installer les dépendances :
+Installer les dépendances (application et outils de qualité) :
 
 ```bash
-pip install -r backend/requirements.txt
+pip install -r requirements-dev.txt
 ```
 
-Aller dans le dossier backend :
+Installer le hook pre-commit (une seule fois par clone, il lance les vérifications avant chaque commit) :
 
 ```bash
-cd backend
+pre-commit install
 ```
 
 Appliquer les migrations :
@@ -162,6 +137,8 @@ Lancer le serveur (http://127.0.0.1:8000) :
 ```bash
 python manage.py runserver
 ```
+
+Si vous avez un ancien `.venv` à la racine du repo (créé avant le déplacement dans `backend/`), vous pouvez le supprimer : il ne sert plus.
 
 ## Lancer le frontend (Next.js)
 
@@ -191,6 +168,6 @@ npm run dev
 - Une PR = un sujet, petite et lisible
 - Au moins une review d'un coéquipier avant merge
 - Ne jamais committer `.env`, `db.sqlite3`, `.venv/`, `node_modules/`, `.next/` ni de secrets
-- Backend : mettre à jour `backend/requirements.txt` (`pip freeze > requirements.txt`, avec le `.venv` actif) si une dépendance est ajoutée
+- Dépendances backend : ajouter la ligne à la main (avec sa version) dans `backend/requirements.txt` si l'application en a besoin, ou dans `backend/requirements-dev.txt` si c'est un outil de développement. Ne jamais faire `pip freeze > requirements.txt`
 - Frontend : committer `package.json` et `package-lock.json` si une dépendance est ajoutée
-- Avant d'ouvrir une PR : `python manage.py test` dans `backend/`, `npm run lint` et `npm run build` dans `frontend/`
+- Avant d'ouvrir une PR, depuis `backend/` avec le `.venv` actif : `pytest`, `ruff check .`, `ruff format --check .` et `mypy .` (ou `pre-commit run --all-files`). Depuis `frontend/` : `npm run lint` et `npm run build`
