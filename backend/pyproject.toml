@@ -1,0 +1,22 @@
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+extend-exclude = [".venv", "migrations"]
+
+[tool.ruff.lint]
+# select                                          (liste de familles de règles)
+
+[tool.pytest.ini_options]
+# DJANGO_SETTINGS_MODULE, python_files            (doc pytest-django)
+
+[tool.coverage.run]
+# branch, source, omit                            (doc coverage.py)
+
+[tool.coverage.report]
+# fail_under, show_missing                        (fail_under : 90, d'après votre cahier des charges)
+
+[tool.mypy]
+# plugins, python_version                         (doc mypy et django-stubs)
+
+[tool.django-stubs]
+# django_settings_module                          (même module que pytest : config.settings)
